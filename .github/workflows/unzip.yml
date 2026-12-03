@@ -1,0 +1,35 @@
+name: Auto Extract ZIP
+
+on:
+  push:
+    branches:
+      - main # Ubah ke 'master' jika branch utama Anda adalah master
+    paths:
+      - '**.zip' # Workflow hanya berjalan saat ada file .zip yang di-push/upload
+
+permissions:
+  contents: write # Memberikan izin agar GitHub Actions bisa membuat commit baru
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract ZIP files
+        run: |
+          for file in *.zip; do
+            if [ -f "$file" ]; then
+              unzip -o "$file"
+              rm "$file" # Hapus baris ini jika Anda ingin file .zip aslinya tetap disimpan
+            fi
+          done
+
+      - name: Commit and push extracted files
+        run: |
+          git config --local user.email "github-actions[bot]@://github.com"
+          git config --local user.name "github-actions[bot]"
+          git add .
+          git diff-index --quiet HEAD || git commit -m "Auto-extract ZIP file"
+          git push
